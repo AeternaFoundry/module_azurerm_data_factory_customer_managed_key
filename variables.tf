@@ -24,6 +24,22 @@ EOT
       update = optional(string)
     }))
   }))
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_customer_managed_keys : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_factory_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_customer_managed_keys : (
+        v.user_assigned_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.user_assigned_identity_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
